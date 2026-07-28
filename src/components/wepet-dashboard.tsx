@@ -4,6 +4,7 @@ import Image from "next/image";
 import {
   Bell,
   CalendarDays,
+  Cat,
   Check,
   ChevronDown,
   ChevronRight,
@@ -37,32 +38,133 @@ type Vaccine = {
   status: "Em dia" | "Próxima";
 };
 
-const initialVaccines: Vaccine[] = [
-  {
-    name: "V10",
-    date: "18 jun 2026",
-    next: "18 jun 2027",
-    clinic: "Vet Vila Madalena",
-    status: "Em dia",
-  },
-  {
-    name: "Antirrábica",
-    date: "18 jun 2026",
-    next: "18 jun 2027",
-    clinic: "Vet Vila Madalena",
-    status: "Em dia",
-  },
-  {
-    name: "Gripe canina",
-    date: "12 set 2025",
-    next: "12 set 2026",
-    clinic: "Clínica Pata & Cia",
-    status: "Próxima",
-  },
-];
-
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
-const bentoProfile = `${basePath}/bento-profile.png`;
+
+type PetId = "Bento" | "Nina";
+
+type PetProfile = {
+  id: PetId;
+  species: "dog" | "cat";
+  image: string;
+  imageAlt: string;
+  breedAndSex: string;
+  age: string;
+  weight: string;
+  microchip: string;
+  cardId: string;
+  healthScore: number;
+  nextCare: {
+    title: string;
+    month: string;
+    day: string;
+    countdown: string;
+    detail: string;
+  };
+  vaccines: Vaccine[];
+  history: Array<{
+    title: string;
+    meta: string;
+    color: string;
+    icon: "vaccine" | "health" | "shield";
+  }>;
+};
+
+const pets: Record<PetId, PetProfile> = {
+  Bento: {
+    id: "Bento",
+    species: "dog",
+    image: `${basePath}/bento-profile.png`,
+    imageAlt: "Bento, um golden retriever sorridente",
+    breedAndSex: "Golden Retriever • Macho",
+    age: "3 anos",
+    weight: "29,4 kg",
+    microchip: "✓ Ativo",
+    cardId: "WP-003184",
+    healthScore: 92,
+    nextCare: {
+      title: "Gripe canina",
+      month: "set",
+      day: "12",
+      countdown: "Faltam 46 dias",
+      detail: "Dose anual • 09:30",
+    },
+    vaccines: [
+      {
+        name: "V10",
+        date: "18 jun 2026",
+        next: "18 jun 2027",
+        clinic: "Vet Vila Madalena",
+        status: "Em dia",
+      },
+      {
+        name: "Antirrábica",
+        date: "18 jun 2026",
+        next: "18 jun 2027",
+        clinic: "Vet Vila Madalena",
+        status: "Em dia",
+      },
+      {
+        name: "Gripe canina",
+        date: "12 set 2025",
+        next: "12 set 2026",
+        clinic: "Clínica Pata & Cia",
+        status: "Próxima",
+      },
+    ],
+    history: [
+      { icon: "vaccine", title: "Vacina V10 aplicada", meta: "18 jun • Vet Vila Madalena", color: "bg-mint" },
+      { icon: "health", title: "Consulta de rotina", meta: "02 mai • Dra. Ana Reis", color: "bg-[#f5e2d4]" },
+      { icon: "shield", title: "Antipulgas administrado", meta: "14 abr • Simparic 40–60 kg", color: "bg-[#fff1dc]" },
+    ],
+  },
+  Nina: {
+    id: "Nina",
+    species: "cat",
+    image: `${basePath}/nina-profile.png`,
+    imageAlt: "Nina, uma gata tricolor de olhos verdes",
+    breedAndSex: "SRD tricolor • Fêmea",
+    age: "2 anos",
+    weight: "4,6 kg",
+    microchip: "✓ Ativo",
+    cardId: "WP-006527",
+    healthScore: 88,
+    nextCare: {
+      title: "Vermífugo",
+      month: "ago",
+      day: "22",
+      countdown: "Faltam 25 dias",
+      detail: "Dose semestral • 10:00",
+    },
+    vaccines: [
+      {
+        name: "V4 felina",
+        date: "10 mar 2026",
+        next: "10 mar 2027",
+        clinic: "Clínica Pata & Cia",
+        status: "Em dia",
+      },
+      {
+        name: "Antirrábica",
+        date: "10 mar 2026",
+        next: "10 mar 2027",
+        clinic: "Clínica Pata & Cia",
+        status: "Em dia",
+      },
+      {
+        name: "Vermifugação",
+        date: "22 fev 2026",
+        next: "22 ago 2026",
+        clinic: "Vet Vila Madalena",
+        status: "Próxima",
+      },
+    ],
+    history: [
+      { icon: "vaccine", title: "Vacina V4 aplicada", meta: "10 mar • Clínica Pata & Cia", color: "bg-mint" },
+      { icon: "health", title: "Exame FIV/FELV", meta: "03 mar • Resultado negativo", color: "bg-[#f5e2d4]" },
+      { icon: "shield", title: "Antipulgas administrado", meta: "20 fev • Revolution 6%", color: "bg-[#fff1dc]" },
+    ],
+  },
+};
 
 const nav = [
   { label: "Início", icon: Home },
@@ -125,7 +227,7 @@ function SideNav() {
   );
 }
 
-function Topbar({ onNotifications }: { onNotifications: () => void }) {
+function Topbar({ petName, onNotifications }: { petName: PetId; onNotifications: () => void }) {
   const [searchOpen, setSearchOpen] = useState(false);
   return (
     <header className="mb-7 flex items-center justify-between gap-4 md:mb-9">
@@ -137,7 +239,7 @@ function Topbar({ onNotifications }: { onNotifications: () => void }) {
         <h1 className="font-display text-3xl leading-tight tracking-tight text-ink md:text-[42px]">
           Olá, Marina!
         </h1>
-        <p className="mt-1 hidden text-sm text-ink/50 sm:block">O Bento está com os cuidados em dia.</p>
+        <p className="mt-1 hidden text-sm text-ink/50 sm:block">{petName} está com os cuidados em dia.</p>
       </div>
       <div className="flex items-center gap-2">
         <div className={`relative hidden h-11 shrink-0 transition-all sm:block ${searchOpen ? "w-56" : "w-11"}`}>
@@ -172,26 +274,36 @@ function Topbar({ onNotifications }: { onNotifications: () => void }) {
   );
 }
 
-function PetSwitcher() {
-  const [activePet, setActivePet] = useState("Bento");
+function PetSwitcher({
+  activePet,
+  onSelect,
+}: {
+  activePet: PetId;
+  onSelect: (pet: PetId) => void;
+}) {
   return (
     <div className="hide-scrollbar mb-5 flex items-center gap-2 overflow-x-auto pb-1">
-      {["Bento", "Nina"].map((pet) => (
-        <button
-          key={pet}
-          onClick={() => setActivePet(pet)}
-          className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 text-xs font-extrabold transition ${
-            activePet === pet
-              ? "border-forest bg-forest text-white"
-              : "border-forest/10 bg-white text-ink/60 hover:border-forest/30"
-          }`}
-        >
-          <span className={`grid size-6 place-items-center rounded-full ${activePet === pet ? "bg-white/15" : "bg-mint"}`}>
-            <Dog size={14} />
-          </span>
-          {pet}
-        </button>
-      ))}
+      {(Object.keys(pets) as PetId[]).map((petId) => {
+        const pet = pets[petId];
+        const PetIcon = pet.species === "cat" ? Cat : Dog;
+        return (
+          <button
+            key={petId}
+            onClick={() => onSelect(petId)}
+            aria-pressed={activePet === petId}
+            className={`flex shrink-0 items-center gap-2 rounded-full border px-3 py-2 text-xs font-extrabold transition ${
+              activePet === petId
+                ? "border-forest bg-forest text-white"
+                : "border-forest/10 bg-white text-ink/60 hover:border-forest/30"
+            }`}
+          >
+            <span className={`grid size-6 place-items-center rounded-full ${activePet === petId ? "bg-white/15" : "bg-mint"}`}>
+              <PetIcon size={14} />
+            </span>
+            {petId}
+          </button>
+        );
+      })}
       <button className="flex shrink-0 items-center gap-1.5 rounded-full border border-dashed border-forest/25 px-4 py-2.5 text-xs font-extrabold text-forest hover:bg-white">
         <Plus size={14} /> Adicionar pet
       </button>
@@ -199,15 +311,16 @@ function PetSwitcher() {
   );
 }
 
-function PetCard({ onQr }: { onQr: () => void }) {
+function PetCard({ pet, onQr }: { pet: PetProfile; onQr: () => void }) {
   return (
     <section className="noise relative overflow-hidden rounded-[30px] bg-forest p-5 text-white shadow-soft sm:p-7">
       <div className="absolute -right-16 -top-24 size-64 rounded-full border-[50px] border-white/[0.035]" />
       <div className="relative flex flex-col gap-5 sm:flex-row">
         <div className="relative h-52 w-full shrink-0 overflow-hidden rounded-[24px] sm:h-auto sm:w-[190px]">
           <Image
-            src={bentoProfile}
-            alt="Bento, um golden retriever sorridente"
+            key={pet.id}
+            src={pet.image}
+            alt={pet.imageAlt}
             fill
             priority
             className="object-cover"
@@ -221,8 +334,8 @@ function PetCard({ onQr }: { onQr: () => void }) {
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-lime">Meu companheiro</p>
-              <h2 className="mt-1 font-display text-[38px] leading-none">Bento</h2>
-              <p className="mt-2 text-sm text-white/60">Golden Retriever • Macho</p>
+              <h2 className="mt-1 font-display text-[38px] leading-none">{pet.id}</h2>
+              <p className="mt-2 text-sm text-white/60">{pet.breedAndSex}</p>
             </div>
             <button className="rounded-full border border-white/15 px-3 py-2 text-xs font-bold text-white/80 transition hover:bg-white/10">
               Editar
@@ -231,9 +344,9 @@ function PetCard({ onQr }: { onQr: () => void }) {
           <div className="my-5 h-px bg-white/10" />
           <dl className="grid grid-cols-3 gap-3">
             {[
-              ["Idade", "3 anos"],
-              ["Peso", "29,4 kg"],
-              ["Microchip", "✓ Ativo"],
+              ["Idade", pet.age],
+              ["Peso", pet.weight],
+              ["Microchip", pet.microchip],
             ].map(([label, value]) => (
               <div key={label}>
                 <dt className="text-[10px] font-bold uppercase tracking-wider text-white/40">{label}</dt>
@@ -253,7 +366,7 @@ function PetCard({ onQr }: { onQr: () => void }) {
   );
 }
 
-function HealthScore() {
+function HealthScore({ pet }: { pet: PetProfile }) {
   return (
     <section className="rounded-[30px] border border-forest/10 bg-[#e6f1df] p-6 shadow-card">
       <div className="flex items-start justify-between">
@@ -266,11 +379,13 @@ function HealthScore() {
       </div>
       <p className="mt-7 text-xs font-bold uppercase tracking-[0.16em] text-forest/50">Índice de cuidado</p>
       <div className="mt-2 flex items-end justify-between gap-3">
-        <h3 className="font-display text-[46px] leading-none text-forest">92%</h3>
-        <p className="max-w-[130px] text-right text-xs leading-relaxed text-forest/60">Bento está muito bem cuidado.</p>
+        <h3 className="font-display text-[46px] leading-none text-forest">{pet.healthScore}%</h3>
+        <p className="max-w-[130px] text-right text-xs leading-relaxed text-forest/60">
+          {pet.id} está muito bem {pet.species === "dog" ? "cuidado" : "cuidada"}.
+        </p>
       </div>
       <div className="mt-5 h-2 overflow-hidden rounded-full bg-white/70">
-        <div className="h-full w-[92%] rounded-full bg-forest" />
+        <div className="h-full rounded-full bg-forest transition-[width] duration-500" style={{ width: `${pet.healthScore}%` }} />
       </div>
       <div className="mt-5 flex items-center gap-2 border-t border-forest/10 pt-5 text-xs font-bold text-forest/70">
         <ShieldCheck size={16} />
@@ -280,13 +395,13 @@ function HealthScore() {
   );
 }
 
-function NextCare() {
+function NextCare({ pet }: { pet: PetProfile }) {
   return (
     <section className="rounded-[30px] bg-[#f5e2d4] p-6 shadow-card">
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#9a5a35]">Próximo cuidado</p>
-          <h3 className="mt-2 font-display text-[28px] leading-tight">Gripe canina</h3>
+          <h3 className="mt-2 font-display text-[28px] leading-tight">{pet.nextCare.title}</h3>
         </div>
         <div className="grid size-11 place-items-center rounded-2xl bg-white/60 text-[#9a5a35]">
           <Syringe size={21} />
@@ -294,11 +409,11 @@ function NextCare() {
       </div>
       <div className="mt-7 flex items-center gap-3">
         <div className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#9a5a35] text-white">
-          <span className="text-center text-[9px] font-bold uppercase leading-none">set<br/><b className="text-lg">12</b></span>
+          <span className="text-center text-[9px] font-bold uppercase leading-none">{pet.nextCare.month}<br/><b className="text-lg">{pet.nextCare.day}</b></span>
         </div>
         <div>
-          <p className="text-sm font-extrabold">Faltam 46 dias</p>
-          <p className="mt-0.5 text-xs text-ink/50">Dose anual • 09:30</p>
+          <p className="text-sm font-extrabold">{pet.nextCare.countdown}</p>
+          <p className="mt-0.5 text-xs text-ink/50">{pet.nextCare.detail}</p>
         </div>
       </div>
       <button className="mt-6 flex w-full items-center justify-between rounded-2xl bg-white/55 px-4 py-3 text-xs font-extrabold text-[#764324] transition hover:bg-white">
@@ -363,7 +478,13 @@ function Vaccines({
   );
 }
 
-function History() {
+function History({ pet }: { pet: PetProfile }) {
+  const historyIcons = {
+    vaccine: Syringe,
+    health: HeartPulse,
+    shield: ShieldCheck,
+  };
+
   return (
     <section className="rounded-[30px] border border-forest/10 bg-white p-6 shadow-card">
       <div className="flex items-center justify-between">
@@ -376,12 +497,10 @@ function History() {
         </button>
       </div>
       <div className="relative mt-6 space-y-6 before:absolute before:bottom-3 before:left-[17px] before:top-3 before:w-px before:bg-forest/10">
-        {[
-          { icon: Syringe, title: "Vacina V10 aplicada", meta: "18 jun • Vet Vila Madalena", color: "bg-mint" },
-          { icon: HeartPulse, title: "Consulta de rotina", meta: "02 mai • Dra. Ana Reis", color: "bg-[#f5e2d4]" },
-          { icon: ShieldCheck, title: "Antipulgas administrado", meta: "14 abr • Simparic 40–60 kg", color: "bg-[#fff1dc]" },
-        ].map(({ icon: Icon, title, meta, color }) => (
-          <div key={title} className="relative flex items-center gap-3">
+        {pet.history.map(({ icon, title, meta, color }) => {
+          const Icon = historyIcons[icon];
+          return (
+          <div key={`${pet.id}-${title}`} className="relative flex items-center gap-3">
             <div className={`z-10 grid size-9 shrink-0 place-items-center rounded-xl ${color} text-forest ring-4 ring-white`}>
               <Icon size={15} />
             </div>
@@ -390,7 +509,8 @@ function History() {
               <p className="mt-0.5 text-[11px] text-ink/45">{meta}</p>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );
@@ -472,7 +592,7 @@ function VaccineModal({
   );
 }
 
-function QrModal({ onClose }: { onClose: () => void }) {
+function QrModal({ pet, onClose }: { pet: PetProfile; onClose: () => void }) {
   const qrCells = useMemo(() => Array.from({ length: 81 }, (_, i) => ((i * 7 + i * i + 3) % 5 < 2)), []);
   return (
     <div className="modal-backdrop fixed inset-0 z-50 grid place-items-center bg-ink/50 p-4 backdrop-blur-sm" onMouseDown={onClose}>
@@ -484,12 +604,12 @@ function QrModal({ onClose }: { onClose: () => void }) {
           </div>
           <div className="mt-7 flex items-center gap-4">
             <div className="relative size-16 overflow-hidden rounded-2xl">
-              <Image src={bentoProfile} alt="" fill className="object-cover" />
+              <Image src={pet.image} alt="" fill className="object-cover" />
             </div>
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-lime">Cartão de saúde</p>
-              <h3 className="font-display text-3xl">Bento</h3>
-              <p className="text-xs text-white/55">ID WP-003184</p>
+              <h3 className="font-display text-3xl">{pet.id}</h3>
+              <p className="text-xs text-white/55">ID {pet.cardId}</p>
             </div>
           </div>
         </div>
@@ -500,7 +620,7 @@ function QrModal({ onClose }: { onClose: () => void }) {
             ))}
           </div>
           <p className="mt-5 text-sm font-extrabold">Compartilhe os dados com segurança</p>
-          <p className="mx-auto mt-2 max-w-[260px] text-xs leading-relaxed text-ink/45">O acesso é temporário e mostra apenas as informações de saúde do Bento.</p>
+          <p className="mx-auto mt-2 max-w-[260px] text-xs leading-relaxed text-ink/45">O acesso é temporário e mostra apenas as informações de saúde de {pet.id}.</p>
           <button className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-lime py-3.5 text-sm font-extrabold text-forest">
             <Download size={17} /> Salvar cartão
           </button>
@@ -510,7 +630,10 @@ function QrModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-function Notifications({ onClose }: { onClose: () => void }) {
+function Notifications({ pet, onClose }: { pet: PetProfile; onClose: () => void }) {
+  const notificationCare = pet.species === "dog" ? "gripe canina" : "vermífugo";
+  const documentName = pet.species === "dog" ? "V10" : "V4 felina";
+
   return (
     <div className="modal-backdrop fixed inset-0 z-50 bg-ink/35 backdrop-blur-sm" onMouseDown={onClose}>
       <aside className="modal-card absolute right-0 top-0 h-full w-full max-w-sm bg-warm p-6 shadow-2xl" onMouseDown={(e) => e.stopPropagation()}>
@@ -523,9 +646,9 @@ function Notifications({ onClose }: { onClose: () => void }) {
         </div>
         <div className="mt-7 space-y-3">
           {[
-            ["Lembrete de vacina", "A dose anual contra gripe canina do Bento está chegando.", "Agora"],
-            ["Novo documento", "O comprovante da V10 foi adicionado à carteira.", "2h"],
-            ["Tudo em dia!", "O antipulgas do Bento está protegido até 14 de agosto.", "Ontem"],
+            ["Lembrete de cuidado", `O próximo cuidado de ${notificationCare} de ${pet.id} está chegando.`, "Agora"],
+            ["Novo documento", `O comprovante da ${documentName} foi adicionado à carteira.`, "2h"],
+            ["Tudo em dia!", `O antipulgas de ${pet.id} está protegido até 14 de agosto.`, "Ontem"],
           ].map(([title, text, time], index) => (
             <div key={title} className={`rounded-3xl border p-4 ${index === 0 ? "border-lime bg-[#f3f8d9]" : "border-forest/10 bg-white"}`}>
               <div className="flex items-start gap-3">
@@ -550,12 +673,20 @@ function Notifications({ onClose }: { onClose: () => void }) {
 }
 
 export function WePetDashboard() {
-  const [vaccines, setVaccines] = useState(initialVaccines);
+  const [activePetId, setActivePetId] = useState<PetId>("Bento");
+  const [vaccinesByPet, setVaccinesByPet] = useState<Record<PetId, Vaccine[]>>({
+    Bento: pets.Bento.vaccines,
+    Nina: pets.Nina.vaccines,
+  });
   const [modal, setModal] = useState<"vaccine" | "qr" | "notifications" | null>(null);
   const [toast, setToast] = useState(false);
+  const activePet = pets[activePetId];
 
   const addVaccine = (vaccine: Vaccine) => {
-    setVaccines((current) => [vaccine, ...current]);
+    setVaccinesByPet((current) => ({
+      ...current,
+      [activePetId]: [vaccine, ...current[activePetId]],
+    }));
     setModal(null);
     setToast(true);
     window.setTimeout(() => setToast(false), 2800);
@@ -566,17 +697,17 @@ export function WePetDashboard() {
       <SideNav />
       <main className="px-4 pb-28 pt-5 sm:px-6 lg:ml-[248px] lg:px-9 lg:pb-12 lg:pt-8 xl:px-12">
         <div className="mx-auto max-w-[1280px]">
-          <Topbar onNotifications={() => setModal("notifications")} />
-          <PetSwitcher />
+          <Topbar petName={activePetId} onNotifications={() => setModal("notifications")} />
+          <PetSwitcher activePet={activePetId} onSelect={setActivePetId} />
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(300px,.75fr)]">
-            <PetCard onQr={() => setModal("qr")} />
-            <HealthScore />
+            <PetCard pet={activePet} onQr={() => setModal("qr")} />
+            <HealthScore pet={activePet} />
           </div>
           <div className="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-[minmax(0,1.3fr)_minmax(300px,.7fr)]">
-            <Vaccines vaccines={vaccines} onAdd={() => setModal("vaccine")} />
+            <Vaccines vaccines={vaccinesByPet[activePetId]} onAdd={() => setModal("vaccine")} />
             <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-1">
-              <NextCare />
-              <History />
+              <NextCare pet={activePet} />
+              <History pet={activePet} />
             </div>
           </div>
         </div>
@@ -584,8 +715,8 @@ export function WePetDashboard() {
       <BottomNav />
 
       {modal === "vaccine" && <VaccineModal onClose={() => setModal(null)} onSave={addVaccine} />}
-      {modal === "qr" && <QrModal onClose={() => setModal(null)} />}
-      {modal === "notifications" && <Notifications onClose={() => setModal(null)} />}
+      {modal === "qr" && <QrModal pet={activePet} onClose={() => setModal(null)} />}
+      {modal === "notifications" && <Notifications pet={activePet} onClose={() => setModal(null)} />}
 
       {toast && (
         <div className="fixed bottom-24 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-ink px-5 py-3 text-xs font-extrabold text-white shadow-2xl lg:bottom-8">
